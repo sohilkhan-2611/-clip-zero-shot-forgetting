@@ -45,7 +45,20 @@ Environment: Colab Tesla T4, Python 3.13, torch 2.14.1, open_clip 3.3.0.
 - Forgetting on CIFAR-10, CIFAR-100, Food101, DTD is 1 pt or less; EuroSAT carries most of it. Use several seeds.
 - Open: harsher fine-tune as an extra setting? Flowers zero-shot +2.1 pts vs published? Keep EuroSAT for B/16? Augmentation?
 
-## Phase 1: Pilot (next)
+## Phase 1: Pilot (current)
+
+Question: which part of the trained blocks carries the gain, and which the forgetting?
+Setup, as in the plan: two targets, Flowers102 and EuroSAT, fine-tuned separately, 3 seeds each, Liao recipe, full held-out sets (for each target, the other five datasets). Groups and bias rules from Liao et al. App. A.
+
+- [x] `src/components.py`: revert / retain VO, QK, MLP, LayerNorm; resumable per-checkpoint JSON
+- [x] `src/aggregate_phase1.py`: mean ± std over seeds, Markdown table
+- [x] Tests (27 pass), including a numeric check that in_proj rows are Q, K, V
+- [x] `notebooks/01_phase1_colab_runner.ipynb`: results written straight to Drive, fine-tunes skipped when a valid checkpoint exists, components resume from Drive, push after every step (`src/runner.py`)
+- [ ] Colab A, Flowers102: fine-tune seeds 1 and 2 (seed 0 from Phase 0; seed 1 checkpoint exists in Drive, its fine-tune JSON was lost before push and its numbers come back via the components `ft` condition); components for seeds 0, 1, 2; table
+- [ ] Colab B, EuroSAT: fine-tune seeds 0, 1, 2; components for seeds 0, 1, 2; table
+- [ ] Compare both tables; decide VO-first or MLP-first (plan's decision rule)
+
+**Done when:** one table of gain and forgetting per component with seed variation shown, for each target.
 
 ## Gate
 Phases 2 to 6 start only after the professor checkpoint (after Phase 1).
