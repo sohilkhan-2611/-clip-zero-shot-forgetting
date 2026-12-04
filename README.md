@@ -4,7 +4,23 @@ Research code for **"Predicting and Reducing Zero-Shot Forgetting in CLIP Fine-T
 
 Question: can semantic labels of fine-tuning delta directions, obtained without data, predict and reduce zero-shot forgetting in CLIP?
 
-Status: **Phase 0 (setup)**. See `PROGRESS.md`.
+Status: **Phase 0 (setup) and Phase 1 (pilot) done.** Phase 2 starts after the supervisor checkpoint. Details in `PROGRESS.md`.
+
+## Results so far (Phase 1 pilot)
+
+OpenAI CLIP ViT-B/16, last 6 visual blocks fine-tuned (recipe of Liao et al.), 3 seeds per target. For each component (attention VO, attention QK, MLP, LayerNorm) we revert only its update, or keep only its update. Forgetting is the average drop in zero-shot accuracy on the five other datasets (Flowers102 or EuroSAT, CIFAR-10, CIFAR-100, DTD, Food101), in points; negative means slightly better than the original model. Mean over 3 seeds.
+
+| Target | Fine-tuned acc (gain) | Forgetting | Forgetting after reverting MLP | Target acc lost by reverting MLP | VO only: gain kept / forgetting |
+|---|---|---|---|---|---|
+| Flowers102 | 97.1 (+27.9) | 2.1 | -0.2 | 11.4 | 46% / -0.1 |
+| EuroSAT | 98.3 (+42.6) | 3.8 | -0.3 | 1.5 | 92% / -0.1 |
+
+* The MLP updates cause almost all of the forgetting in both cases.
+* How much task accuracy they carry depends on the task: 11.4 points on Flowers102, 1.5 on EuroSAT.
+* The VO updates alone keep part of the gain with no forgetting. QK and LayerNorm updates have little effect.
+* Gain recovery matches Liao et al. Table 1 (B/16, Flowers102): VO 45.9% vs 43.8%, MLP 80.6% vs 80.8%.
+
+Full tables (all 10 conditions, per dataset, with standard deviations): `results/phase1/summary_components_flowers.json` and `summary_components_eurosat.json`.
 
 ## Layout
 
@@ -20,7 +36,7 @@ src/
   runner.py     Colab helpers: checkpoint checks, Drive to repo result sync, failing-fast shell runs
   aggregate_phase1.py  mean and std over seeds, Markdown table                                     (Phase 1)
 notebooks/    Colab runners and plotting notebooks
-results/      JSON outputs written by scripts, never edited by hand
+results/      JSON outputs written by scripts, never edited by hand (results/phase0/smoke/ holds a 256-image smoke test, not a result)
 tests/        CPU sanity checks (random weights, no downloads)
 ```
 
@@ -33,10 +49,12 @@ pip install -e .[dev]
 pytest -q                                                        # sanity checks, CPU
 python -m src.evaluate --config configs/eval_zeroshot_vitb16.yaml
 python -m src.finetune --config configs/finetune_flowers_vitb16.yaml --set seed=1
+python -m src.components --config configs/phase1_components_flowers.yaml --set checkpoints=[path/to/finetune_flowers_vitb16_seed0.pt]
+python -m src.aggregate_phase1 --inputs 'results/phase1/components_flowers_*.json' --out results/phase1/summary_components_flowers.json
 ```
 
 Any config value can be overridden with `--set key.sub=value`. Every run fixes its seed and writes a timestamped JSON (config, versions, git commit, metrics) to `results/`.
-On Colab use `notebooks/00_phase0_colab_runner.ipynb`.
+On Colab use `notebooks/00_phase0_colab_runner.ipynb` (Phase 0) and `notebooks/01_phase1_colab_runner.ipynb` (Phase 1).
 
 ## Notes
 

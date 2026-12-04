@@ -45,20 +45,37 @@ Environment: Colab Tesla T4, Python 3.13, torch 2.14.1, open_clip 3.3.0.
 - Forgetting on CIFAR-10, CIFAR-100, Food101, DTD is 1 pt or less; EuroSAT carries most of it. Use several seeds.
 - Open: harsher fine-tune as an extra setting? Flowers zero-shot +2.1 pts vs published? Keep EuroSAT for B/16? Augmentation?
 
-## Phase 1: Pilot (current)
+## Phase 1: Pilot (done 2026-11-25)
 
 Question: which part of the trained blocks carries the gain, and which the forgetting?
 Setup, as in the plan: two targets, Flowers102 and EuroSAT, fine-tuned separately, 3 seeds each, Liao recipe, full held-out sets (for each target, the other five datasets). Groups and bias rules from Liao et al. App. A.
 
 - [x] `src/components.py`: revert / retain VO, QK, MLP, LayerNorm; resumable per-checkpoint JSON
 - [x] `src/aggregate_phase1.py`: mean ± std over seeds, Markdown table
-- [x] Tests (27 pass), including a numeric check that in_proj rows are Q, K, V
-- [x] `notebooks/01_phase1_colab_runner.ipynb`: results written straight to Drive, fine-tunes skipped when a valid checkpoint exists, components resume from Drive, push after every step (`src/runner.py`)
-- [ ] Colab A, Flowers102: fine-tune seeds 1 and 2 (seed 0 from Phase 0; seed 1 checkpoint exists in Drive, its fine-tune JSON was lost before push and its numbers come back via the components `ft` condition); components for seeds 0, 1, 2; table
-- [ ] Colab B, EuroSAT: fine-tune seeds 0, 1, 2; components for seeds 0, 1, 2; table
-- [ ] Compare both tables; decide VO-first or MLP-first (plan's decision rule)
+- [x] Tests (35 pass), including a numeric check that in_proj rows are Q, K, V
+- [x] `notebooks/01_phase1_colab_runner.ipynb`: results written straight to Drive, finished fine-tunes skipped, components resume, push after every step (`src/runner.py`)
+- [x] Flowers102: fine-tunes seeds 0 (Phase 0), 1, 2; components for seeds 0, 1, 2; table. The seed 1 fine-tune JSON was lost before push; its numbers are in the components `ft` condition
+- [x] EuroSAT: fine-tunes seeds 0, 1, 2; components for seeds 0, 1, 2; table
+- [x] Compare both tables; decision rule applied
+- [ ] Bar chart (optional)
 
-**Done when:** one table of gain and forgetting per component with seed variation shown, for each target.
+### Results
+
+Mean over 3 seeds, from `results/phase1/summary_components_flowers.json` and `summary_components_eurosat.json`. Forgetting = average zero-shot drop on the five held-out datasets, in points.
+
+| Target | Fine-tuned acc (gain) | Forgetting | Forgetting after reverting MLP | Target acc lost by reverting MLP | VO only: gain kept / forgetting |
+|---|---|---|---|---|---|
+| Flowers102 | 97.1 (+27.9) | 2.1 | -0.2 | 11.4 | 46% / -0.1 |
+| EuroSAT | 98.3 (+42.6) | 3.8 | -0.3 | 1.5 | 92% / -0.1 |
+
+- The MLP updates cause almost all of the forgetting in both models.
+- Reverting them costs 11.4 points of task accuracy on Flowers102 but only 1.5 on EuroSAT.
+- The VO updates alone keep 46% (Flowers102) and 92% (EuroSAT) of the gain with no forgetting. QK and LayerNorm have little effect.
+- Matches Liao et al. Table 1 (B/16, Flowers102): recovery VO 45.9% vs 43.8%, MLP 80.6% vs 80.8%, MLP necessity 11.4 vs 12.4.
+- Caveats: one model, last 6 blocks only, two targets; for the Flowers102 model most forgetting is on EuroSAT and CIFAR-10 / DTD are within seed noise.
+
+### Decision rule outcome
+Forgetting is mostly MLP, so Phase 2 extends to MLP deltas while keeping VO. Open: whether SITH's COMP labels can be applied to MLP output directions. To confirm at the supervisor checkpoint.
 
 ## Gate
 Phases 2 to 6 start only after the professor checkpoint (after Phase 1).
