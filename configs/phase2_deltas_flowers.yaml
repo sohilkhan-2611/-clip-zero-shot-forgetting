@@ -1,0 +1,25 @@
+# Phase 2, step 1: weight changes per attention head (VO) and per MLP output layer, split by SVD.
+# One checkpoint per seed from Phase 1 (same files the Phase 1 components runs used).
+experiment: deltas_flowers
+phase: 2
+seed: 0
+resume: true                 # skip checkpoints whose outputs already exist
+
+model:
+  name: ViT-B-16-quickgelu   # same loader and weights as Phases 0 and 1
+  pretrained: openai
+train_last_k_blocks: 6       # must match the fine-tune
+
+checkpoints:
+  - /content/drive/MyDrive/clip-forgetting/checkpoints/finetune_flowers_vitb16_seed0.pt
+  - /content/drive/MyDrive/clip-forgetting/checkpoints/finetune_flowers_vitb16_seed1.pt
+  - /content/drive/MyDrive/clip-forgetting/checkpoints/finetune_flowers_vitb16_seed2.pt
+
+deltas:
+  fold_ln: true              # as sith scripts/decompose.py --fold-ln
+  center: true               # sith sets center_weights = fold_ln
+  rank: 64                   # directions kept per head / per MLP block (sith default --rank 64)
+
+output:
+  results_dir: results/phase2                                               # small JSON summaries, in git
+  directions_dir: /content/drive/MyDrive/clip-forgetting/phase2_directions  # large .pt files, not in git

@@ -20,6 +20,9 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+# Phase 2 on: sith (Gentile et al., CVPR 2026), MIT licence, pinned to the commit the code was checked against.
+# Needs Python >= 3.12 (Colab has 3.13).
+phase2 = ["sith @ git+https://github.com/frangente/SITH@ee45a342eda4f11bd8fbf73ba48b88aa3f118316"]
 
 [tool.setuptools]
 packages = ["src"]

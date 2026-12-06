@@ -77,5 +77,22 @@ Mean over 3 seeds, from `results/phase1/summary_components_flowers.json` and `su
 ### Decision rule outcome
 Forgetting is mostly MLP, so Phase 2 extends to MLP deltas while keeping VO. Open: whether SITH's COMP labels can be applied to MLP output directions. To confirm at the supervisor checkpoint.
 
+## Phase 2: Decompose and score (started 2026-12-07)
+
+Started before the supervisor checkpoint, by decision (2026-12-07). Uses the official sith code (github.com/frangente/SITH, MIT, commit ee45a34).
+
+- [x] `src/deltas.py`: per-head VO change (sith, fold-ln + centring) and MLP output-layer change, split by SVD (sith.linalg.svd); tests check VO against a hand computation
+- [x] `notebooks/02_phase2_colab_runner.ipynb`
+- [ ] Colab: deltas for Flowers102 and EuroSAT, seeds 0 to 2
+- [ ] Concept book: ConceptNet encoded with ViT-B/16's text encoder (sith scripts)
+- [ ] Image mean for ViT-B/16 (sith uses CC12M; we will use a smaller sample, to be decided)
+- [ ] `src/label.py`: COMP labels for the top directions
+- [ ] `src/scores.py`: relevance, novelty, sigma per direction
+- [ ] Sanity check: do Flowers102 directions look flower-related?
+
+Known limitation: the MLP change is measured on its output layer only; the input-layer change (c_fc) is not captured.
+
+**Done when:** a results file lists every direction with its label and three scores.
+
 ## Gate
 Phases 2 to 6 start only after the professor checkpoint (after Phase 1).
