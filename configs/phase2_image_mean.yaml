@@ -1,0 +1,23 @@
+# Phase 2, step 3: mean CLIP image embedding for labelling (sith centres directions with it).
+# Same method as sith scripts/compute_image_mean.py, capped to a sample (sith streams all of CC12M).
+experiment: image_mean_vitb16
+phase: 2
+seed: 0
+device: auto               # use a GPU runtime on Colab
+resume: true               # skip if the output file already exists
+
+model:
+  name: ViT-B-16-quickgelu # OpenAI weights need QuickGELU; folder name in sith's layout follows this
+  pretrained: openai
+
+data:
+  source: pixparse/cc12m-wds   # same dataset as sith
+  image_key: jpg
+  max_images: 10000            # our choice; half_split_cosine in the result shows if this is enough
+  shuffle_seed: 0
+  shuffle_buffer: 10000        # streaming shuffle, so the sample is not just the first shard
+  batch_size: 256
+
+output:
+  results_dir: results/phase2
+  sith_data_dir: /content/drive/MyDrive/clip-forgetting/sith_data/data   # sith's data/ folder, on Drive

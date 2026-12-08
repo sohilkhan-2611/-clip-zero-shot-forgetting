@@ -83,9 +83,9 @@ Started before the supervisor checkpoint, by decision (2026-12-07). Uses the off
 
 - [x] `src/deltas.py`: per-head VO change (sith, fold-ln + centring) and MLP output-layer change, split by SVD (sith.linalg.svd); tests check VO against a hand computation
 - [x] `notebooks/02_phase2_colab_runner.ipynb`
-- [ ] Colab: deltas for Flowers102 and EuroSAT, seeds 0 to 2
-- [ ] Concept book: ConceptNet encoded with ViT-B/16's text encoder (sith scripts)
-- [ ] Image mean for ViT-B/16 (sith uses CC12M; we will use a smaller sample, to be decided)
+- [x] Colab: deltas for Flowers102 and EuroSAT, seeds 0 to 2 (`results/phase2/deltas_*.json`)
+- [ ] Concept book: ConceptNet encoded with ViT-B/16's text encoder (sith's own scripts, unchanged; bare words, no template)
+- [ ] Image mean for ViT-B/16: `src/image_mean.py`, sith's method on 10,000 shuffled CC12M images (sith uses all of CC12M); decided 2026-12-08, option A
 - [ ] `src/label.py`: COMP labels for the top directions
 - [ ] `src/scores.py`: relevance, novelty, sigma per direction
 - [ ] Sanity check: do Flowers102 directions look flower-related?
