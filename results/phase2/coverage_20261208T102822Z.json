@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "timestamp": "2026-12-08T10:28:19+00:00",
+    "git_commit": "89b70d0",
+    "python": "3.13.18",
+    "torch": "2.14.1+cpu",
+    "open_clip": "3.3.0",
+    "cuda": null,
+    "gpu": null,
+    "host": "f3548e07e0b6",
+    "clip_benchmark": "1.6.2"
+  },
+  "ks": [
+    8,
+    16,
+    32,
+    48,
+    64
+  ],
+  "definition": "coverage(k) = sum of top-k sigma^2 / ||delta||_F^2, mean over heads or blocks and seeds",
+  "inputs": [
+    "deltas_flowers_finetune_flowers_vitb16_seed0.json",
+    "deltas_flowers_finetune_flowers_vitb16_seed1.json",
+    "deltas_flowers_finetune_flowers_vitb16_seed2.json",
+    "deltas_flowers_finetune_flowers_vitb16_seed0.json",
+    "deltas_flowers_finetune_flowers_vitb16_seed1.json",
+    "deltas_flowers_finetune_flowers_vitb16_seed2.json",
+    "deltas_eurosat_finetune_eurosat_vitb16_seed0.json",
+    "deltas_eurosat_finetune_eurosat_vitb16_seed1.json",
+    "deltas_eurosat_finetune_eurosat_vitb16_seed2.json",
+    "deltas_eurosat_finetune_eurosat_vitb16_seed0.json",
+    "deltas_eurosat_finetune_eurosat_vitb16_seed1.json",
+    "deltas_eurosat_finetune_eurosat_vitb16_seed2.json"
+  ],
+  "coverage": {
+    "flowers_vo": {
+      "all_blocks": {
+        "8": 0.47932675615851505,
+        "16": 0.6573791089742218,
+        "32": 0.8281692326843592,
+        "48": 0.9077763546602208,
+        "64": 0.9501335801289917
+      },
+      "last_block": {
+        "8": 0.5523766103843167,
+        "16": 0.7321493321404845,
+        "32": 0.8848781713599132,
+        "48": 0.9464873238799392,
+        "64": 0.9747828003871649
+      },
+      "n_matrices": 216
+    },
+    "flowers_mlp": {
+      "all_blocks": {
+        "8": 0.50029722993244,
+        "16": 0.6103513045063811,
+        "32": 0.7320527187364727,
+        "48": 0.7982073637696359,
+        "64": 0.8396611641949359
+      },
+      "last_block": {
+        "8": 0.7569541701378206,
+        "16": 0.8508344398951552,
+        "32": 0.9358642664208868,
+        "48": 0.9701312801407062,
+        "64": 0.9847492524638756
+      },
+      "n_matrices": 18
+    },
+    "eurosat_vo": {
+      "all_blocks": {
+        "8": 0.5748141756655847,
+        "16": 0.7492230820229226,
+        "32": 0.885627738056682,
+        "48": 0.9408895942993101,
+        "64": 0.9693110852468263
+      },
+      "last_block": {
+        "8": 0.7561747767653568,
+        "16": 0.8972966956393935,
+        "32": 0.9628350422155515,
+        "48": 0.9822514646196692,
+        "64": 0.9925637054914662
+      },
+      "n_matrices": 216
+    },
+    "eurosat_mlp": {
+      "all_blocks": {
+        "8": 0.5598142048494654,
+        "16": 0.698096887858985,
+        "32": 0.7956398533290127,
+        "48": 0.8397916281791175,
+        "64": 0.8673281649633972
+      },
+      "last_block": {
+        "8": 0.9211120323968983,
+        "16": 0.9759975509687538,
+        "32": 0.9832820085339811,
+        "48": 0.9864563146012634,
+        "64": 0.9883690362589238
+      },
+      "n_matrices": 18
+    }
+  }
+}
