@@ -1,0 +1,42 @@
+{
+  "config": {
+    "experiment": "image_mean_vitb16",
+    "phase": 2,
+    "seed": 0,
+    "device": "auto",
+    "resume": true,
+    "model": {
+      "name": "ViT-B-16-quickgelu",
+      "pretrained": "openai"
+    },
+    "data": {
+      "source": "pixparse/cc12m-wds",
+      "image_key": "jpg",
+      "max_images": 10000,
+      "shuffle_seed": 0,
+      "shuffle_buffer": 10000,
+      "batch_size": 256
+    },
+    "output": {
+      "results_dir": "results/phase2",
+      "sith_data_dir": "/content/drive/MyDrive/clip-forgetting/sith_data/data"
+    },
+    "_config_path": "configs/phase2_image_mean.yaml"
+  },
+  "meta": {
+    "timestamp": "2026-12-08T04:38:04+00:00",
+    "git_commit": "c6825b1",
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "open_clip": "3.3.0",
+    "cuda": "13.0",
+    "gpu": "Tesla T4",
+    "host": "9fb800a61025",
+    "clip_benchmark": "1.6.2"
+  },
+  "output": "/content/drive/MyDrive/clip-forgetting/sith_data/data/models/ViT-B-16-quickgelu/openai/image_mean.pt",
+  "n_images": 10000,
+  "mean_norm": 0.6582544445991516,
+  "half_split_cosine": 0.9997565746307373,
+  "half_split_rel_diff": 0.022466203197836876
+}
