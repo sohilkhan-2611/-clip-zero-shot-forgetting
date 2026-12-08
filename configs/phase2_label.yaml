@@ -1,0 +1,36 @@
+# Phase 2, step 4: name the weight-change directions with ConceptNet words (COMP, as sith decompose.py).
+# k choice from results/phase2/coverage_20261208T102822Z.json: label 48 VO directions, analyse 32;
+# MLP: all 64 (only 6 blocks, change more spread out).
+experiment: labels
+phase: 2
+seed: 0
+device: auto                 # GPU runtime on Colab (the concept book has 1.35M words)
+resume: true                 # skip models whose labels already exist
+
+model:
+  name: ViT-B-16-quickgelu
+  pretrained: openai
+
+directions_dir: /content/drive/MyDrive/clip-forgetting/phase2_directions   # written by src.deltas
+inputs:                      # direction files (without .pt), one per fine-tuned model
+  - deltas_flowers_finetune_flowers_vitb16_seed0
+  - deltas_flowers_finetune_flowers_vitb16_seed1
+  - deltas_flowers_finetune_flowers_vitb16_seed2
+  - deltas_eurosat_finetune_eurosat_vitb16_seed0
+  - deltas_eurosat_finetune_eurosat_vitb16_seed1
+  - deltas_eurosat_finetune_eurosat_vitb16_seed2
+
+sith_data_dir: /content/drive/MyDrive/clip-forgetting/sith_data/data   # concept book and image mean
+
+label:
+  dictionary: conceptnet     # sith default
+  coh: 0.3                   # sith default method comp-0.3
+  sparsity: 5                # sith default: 5 words per direction
+  batch_size: 64             # sith default
+  k_vo: 48                   # labelled per head
+  k_main_vo: 32              # used for main results; 33 to 48 is the robustness check
+  k_mlp: 64                  # labelled and analysed per MLP block
+  both_signs: true           # our choice: label +v and -v (SVD sign is only a convention)
+
+output:
+  results_dir: results/phase2
