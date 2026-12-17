@@ -75,3 +75,33 @@ def test_run_raises_on_failure(capsys):
     assert "hello" in capsys.readouterr().out
     with pytest.raises(RuntimeError):
         R.run("exit 3")
+
+
+def test_section_runs_once_and_keeps_log(tmp_path, capsys):
+    out = tmp_path / "result.json"
+    calls = []
+
+    def work():
+        print("hello from work")
+        out.write_text("{}")
+        calls.append(1)
+
+    logs = tmp_path / "logs"
+    assert R.section("demo", [out], work, push=lambda: calls.append("push"), log_dir=logs) == "ran"
+    assert calls == [1, "push"] and "hello from work" in (logs / "demo.txt").read_text()
+    capsys.readouterr()
+    assert R.section("demo", [out], work, log_dir=logs) == "skipped"
+    shown = capsys.readouterr().out
+    assert "Already completed" in shown and "hello from work" in shown and calls == [1, "push"]
+    assert R.section("demo", [out], work, log_dir=logs, force=True) == "ran" and calls.count(1) == 2
+
+
+def test_section_falls_back_to_show_and_globs(tmp_path, capsys):
+    (tmp_path / "coverage_1.json").write_text("{}")
+    shown = []
+    r = R.section("cov", [tmp_path / "coverage_*.json"], lambda: 1 / 0, show=lambda: shown.append(1),
+                  log_dir=tmp_path / "logs")
+    assert r == "skipped" and shown == [1]
+    assert not R.outputs_exist([tmp_path / "nothing_*.json"])
+    assert R.status({"a": [tmp_path / "coverage_*.json"], "b": [tmp_path / "x.json"], "c": []}) == \
+        {"a": True, "b": False, "c": False}

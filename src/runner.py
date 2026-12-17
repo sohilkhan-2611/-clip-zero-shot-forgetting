@@ -86,3 +86,78 @@ def run(cmd: str) -> None:
         sys.stdout.flush()
     if proc.wait() != 0:
         raise RuntimeError(f"command failed with exit code {proc.returncode}: {cmd}")
+
+
+# ---------------------------------------------------------------- notebook sections
+
+class Tee:
+    """Context manager: everything printed inside still shows in the cell and is also kept in .text.
+    Only output written through Python's sys.stdout is captured (use run(), not '!' shell magics)."""
+
+    def __enter__(self):
+        self._orig, self._parts = sys.stdout, []
+        sys.stdout = self
+        return self
+
+    def write(self, s):
+        self._parts.append(s)
+        return self._orig.write(s)
+
+    def flush(self):
+        self._orig.flush()
+
+    def __exit__(self, *exc):
+        sys.stdout = self._orig
+        return False
+
+    @property
+    def text(self) -> str:
+        return "".join(self._parts)
+
+
+def outputs_exist(outputs) -> bool:
+    """True if every entry exists; an entry with '*' is a glob and needs at least one match."""
+    for o in outputs:
+        o = str(o)
+        if "*" in o:
+            parent, pattern = os.path.split(o)
+            if not list(Path(parent or ".").glob(pattern)):
+                return False
+        elif not os.path.exists(o):
+            return False
+    return True
+
+
+def section(name: str, outputs, work, show=None, push=None, force=False,
+            log_dir: str | os.PathLike = "results/phase2/logs") -> str:
+    """Run one notebook section once.
+
+    Already done (all outputs exist, force False): print a notice and the saved log, or call show()
+    to summarise the saved results if the section ran before logs existed. Nothing is recomputed.
+    Otherwise: run work() while keeping its printed output, save it to <log_dir>/<name>.txt,
+    then call push() so results and log reach GitHub together. Returns 'skipped' or 'ran'.
+    """
+    log = Path(log_dir) / f"{name}.txt"
+    if not force and outputs and outputs_exist(outputs):
+        print(f"[{name}] Already completed – loading saved results (set FORCE to rerun)\n")
+        if log.exists():
+            print(log.read_text())
+        elif show is not None:
+            show()
+        return "skipped"
+    with Tee() as tee:
+        work()
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(tee.text)
+    if push is not None:
+        push()
+    return "ran"
+
+
+def status(sections: dict) -> dict:
+    """Print and return done / to do for each section, from its output files only."""
+    res = {}
+    for name, outputs in sections.items():
+        res[name] = bool(outputs) and outputs_exist(outputs)
+        print(f"{'done ' if res[name] else 'to do'}  {name}")
+    return res
