@@ -88,13 +88,14 @@ Started before the supervisor checkpoint, by decision (2026-12-07). Uses the off
 - [x] Image mean for ViT-B/16: `src/image_mean.py`, sith's method on 10,000 shuffled CC12M images (sith uses all of CC12M); decided 2026-12-08, option A
 - [x] Coverage: how many directions to label (`results/phase2/coverage_20261208T102822Z.json`). Decided 2026-12-08: label 48 VO directions per head and analyse 32 (33 to 48 as robustness check); MLP all 64
 - [x] `src/label.py`: COMP labels (sith defaults: comp-0.3, 5 words, ConceptNet), both signs of each direction, fit score per direction
-- [ ] Colab: labels for all 6 models (`results/phase2/labels_*.json`)
-- [ ] `src/scores.py`: relevance, novelty, sigma per direction
-- [ ] Sanity check: do Flowers102 directions look flower-related?
+- [x] Colab: labels for all 6 models (`results/phase2/labels_*.json`)
+- [x] `src/scores.py`: sigma, relevance (contrastive), novelty, overlap with held-out class names; checks: fit, cross-seed stability. Decided 2026-12-17 (overlap added; class-name similarities as z-scores against random directions)
+- [ ] Colab: scores for all 6 models (`results/phase2/scores_*.json`)
+- [ ] Sanity check (`results/phase2/scores_sanity.json`): on its own class names the matching model beats the other model and random, all seeds, VO and MLP
 
 Known limitation: the MLP change is measured on its output layer only; the input-layer change (c_fc) is not captured.
 
-**Done when:** a results file lists every direction with its label and three scores.
+**Done when:** a results file lists every direction with its label and three scores (now four).
 
 ## Gate
 Phases 2 to 6 start only after the professor checkpoint (after Phase 1).

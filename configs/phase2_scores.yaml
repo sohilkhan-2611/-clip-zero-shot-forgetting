@@ -1,0 +1,41 @@
+# Phase 2, step 5: scores per direction (sigma, relevance, novelty, overlap) + checks (fit, stability)
+# and the sanity check that ends Phase 2. CPU is enough.
+experiment: scores
+phase: 2
+seed: 0
+
+model:
+  name: ViT-B-16-quickgelu
+  pretrained: openai
+train_last_k_blocks: 6
+deltas:                      # must match configs/phase2_deltas_*.yaml (novelty uses the same recipe)
+  fold_ln: true
+  center: true
+
+directions_dir: /content/drive/MyDrive/clip-forgetting/phase2_directions
+sith_data_dir: /content/drive/MyDrive/clip-forgetting/sith_data/data
+dictionary: conceptnet       # only its mean is used, to centre class names like the concept book
+classnames: configs/classnames.json
+datasets: [flowers, eurosat, cifar10, cifar100, dtd, food101]   # target + held-out, as in Phase 1
+
+inputs:                      # target -> its 3 seeds (stability compares seeds of the same target)
+  flowers:
+    - deltas_flowers_finetune_flowers_vitb16_seed0
+    - deltas_flowers_finetune_flowers_vitb16_seed1
+    - deltas_flowers_finetune_flowers_vitb16_seed2
+  eurosat:
+    - deltas_eurosat_finetune_eurosat_vitb16_seed0
+    - deltas_eurosat_finetune_eurosat_vitb16_seed1
+    - deltas_eurosat_finetune_eurosat_vitb16_seed2
+
+scores:
+  k_vo: 48                   # must match configs/phase2_label.yaml
+  k_main_vo: 32              # main results; 33 to 48 is the robustness check
+  k_mlp: 64
+  novelty_rank: 64           # pretrained singular directions per head/block (sith default rank)
+  n_random: 2000             # our choice: random directions for the z-score null
+
+sanity_names: [flowers, eurosat]   # pass rule in src/scores.py sanity(), fixed before the run
+
+output:
+  results_dir: results/phase2
