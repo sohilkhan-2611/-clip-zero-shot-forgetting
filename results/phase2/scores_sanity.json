@@ -1,0 +1,122 @@
+{
+  "config": {
+    "experiment": "scores",
+    "phase": 2,
+    "seed": 0,
+    "model": {
+      "name": "ViT-B-16-quickgelu",
+      "pretrained": "openai"
+    },
+    "train_last_k_blocks": 6,
+    "deltas": {
+      "fold_ln": true,
+      "center": true
+    },
+    "directions_dir": "/content/drive/MyDrive/clip-forgetting/phase2_directions",
+    "sith_data_dir": "/content/drive/MyDrive/clip-forgetting/sith_data/data",
+    "dictionary": "conceptnet",
+    "classnames": "configs/classnames.json",
+    "datasets": [
+      "flowers",
+      "eurosat",
+      "cifar10",
+      "cifar100",
+      "dtd",
+      "food101"
+    ],
+    "inputs": {
+      "flowers": [
+        "deltas_flowers_finetune_flowers_vitb16_seed0",
+        "deltas_flowers_finetune_flowers_vitb16_seed1",
+        "deltas_flowers_finetune_flowers_vitb16_seed2"
+      ],
+      "eurosat": [
+        "deltas_eurosat_finetune_eurosat_vitb16_seed0",
+        "deltas_eurosat_finetune_eurosat_vitb16_seed1",
+        "deltas_eurosat_finetune_eurosat_vitb16_seed2"
+      ]
+    },
+    "scores": {
+      "k_vo": 48,
+      "k_main_vo": 32,
+      "k_mlp": 64,
+      "novelty_rank": 64,
+      "n_random": 2000
+    },
+    "sanity_names": [
+      "flowers",
+      "eurosat"
+    ],
+    "output": {
+      "results_dir": "results/phase2"
+    },
+    "_config_path": "configs/phase2_scores.yaml"
+  },
+  "meta": {
+    "timestamp": "2026-12-17T00:29:30+00:00",
+    "git_commit": "3b9c00e",
+    "python": "3.13.18",
+    "torch": "2.14.1+cpu",
+    "open_clip": "3.3.0",
+    "cuda": null,
+    "gpu": null,
+    "host": "9b26bda57a64",
+    "clip_benchmark": "1.6.2"
+  },
+  "rule": "matching model z > other model z (same seed) and > 0 on its own class names, all seeds, per kind",
+  "checks": {
+    "flowers_names_vo": {
+      "own_model_z": [
+        3.4554132559081,
+        3.4822749861502733,
+        3.443102711938367
+      ],
+      "other_model_z": [
+        1.0751290299464702,
+        1.071033261092529,
+        1.0795786791927926
+      ],
+      "pass": true
+    },
+    "flowers_names_mlp": {
+      "own_model_z": [
+        3.5647464231908628,
+        3.4153979707816062,
+        3.5359418145973063
+      ],
+      "other_model_z": [
+        1.197317778651021,
+        1.1863620111166626,
+        1.1642382700613068
+      ],
+      "pass": true
+    },
+    "eurosat_names_vo": {
+      "own_model_z": [
+        3.8538503388697887,
+        3.746291954621396,
+        3.85125967123422
+      ],
+      "other_model_z": [
+        0.7793643688503485,
+        0.7651453418800036,
+        0.800483563897703
+      ],
+      "pass": true
+    },
+    "eurosat_names_mlp": {
+      "own_model_z": [
+        4.2424111940240525,
+        4.145047598459783,
+        4.1943143957360975
+      ],
+      "other_model_z": [
+        0.7035956488982611,
+        0.7859868716982239,
+        0.7561678296909051
+      ],
+      "pass": true
+    }
+  },
+  "pass": true
+}

@@ -1,0 +1,13 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+deltas_flowers_finetune_flowers_vitb16_seed0: relevance VO +2.45 MLP +2.61 | overlap VO +1.00 MLP +0.95 | novelty VO 0.23 MLP 0.66 (random 0.71) | stability VO 0.70
+deltas_flowers_finetune_flowers_vitb16_seed1: relevance VO +2.50 MLP +2.47 | overlap VO +0.98 MLP +0.95 | novelty VO 0.23 MLP 0.67 (random 0.71) | stability VO 0.71
+deltas_flowers_finetune_flowers_vitb16_seed2: relevance VO +2.43 MLP +2.62 | overlap VO +1.01 MLP +0.91 | novelty VO 0.23 MLP 0.67 (random 0.71) | stability VO 0.70
+deltas_eurosat_finetune_eurosat_vitb16_seed0: relevance VO +2.71 MLP +2.93 | overlap VO +1.14 MLP +1.31 | novelty VO 0.24 MLP 0.66 (random 0.71) | stability VO 0.68
+deltas_eurosat_finetune_eurosat_vitb16_seed1: relevance VO +2.62 MLP +2.84 | overlap VO +1.13 MLP +1.30 | novelty VO 0.24 MLP 0.66 (random 0.71) | stability VO 0.68
+deltas_eurosat_finetune_eurosat_vitb16_seed2: relevance VO +2.74 MLP +2.91 | overlap VO +1.11 MLP +1.28 | novelty VO 0.24 MLP 0.66 (random 0.71) | stability VO 0.68
+sanity flowers_names_vo: own ['3.46', '3.48', '3.44'] other ['1.08', '1.07', '1.08'] -> PASS
+sanity flowers_names_mlp: own ['3.56', '3.42', '3.54'] other ['1.20', '1.19', '1.16'] -> PASS
+sanity eurosat_names_vo: own ['3.85', '3.75', '3.85'] other ['0.78', '0.77', '0.80'] -> PASS
+sanity eurosat_names_mlp: own ['4.24', '4.15', '4.19'] other ['0.70', '0.79', '0.76'] -> PASS
+sanity check: PASS
