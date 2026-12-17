@@ -4,7 +4,7 @@ Research code for **"Predicting and Reducing Zero-Shot Forgetting in CLIP Fine-T
 
 Question: can semantic labels of fine-tuning delta directions, obtained without data, predict and reduce zero-shot forgetting in CLIP?
 
-Status: **Phase 0 (setup) and Phase 1 (pilot) done.** Phase 2 starts after the supervisor checkpoint. Details in `PROGRESS.md`.
+Status: **Phases 0 (setup), 1 (pilot) and 2 (decompose and score) done.** Details in `PROGRESS.md`.
 
 ## Results so far (Phase 1 pilot)
 
@@ -22,6 +22,16 @@ OpenAI CLIP ViT-B/16, last 6 visual blocks fine-tuned (recipe of Liao et al.), 3
 
 Full tables (all 10 conditions, per dataset, with standard deviations): `results/phase1/summary_components_flowers.json` and `summary_components_eurosat.json`.
 
+## Results so far (Phase 2: decompose and score)
+
+Each fine-tuning change (72 attention heads as VO matrices, 6 MLP output layers) is split by SVD (sith), each direction is labelled with up to 5 ConceptNet words (COMP, sith defaults) and scored: strength (sigma), relevance to the task's class names, novelty versus the pretrained head, and overlap with the held-out datasets' class names. Class-name similarities are z-scores against random directions.
+
+* Sanity check passed: on Flowers102 names the Flowers102 models score z 3.4 to 3.6 against 1.1 to 1.2 for the EuroSAT models; on EuroSAT names 3.8 to 4.2 against 0.7 to 0.8 (all seeds, VO and MLP).
+* Attention changes mostly reuse pretrained directions (novelty 0.23 to 0.24); MLP changes are mostly new (about 0.66, random 0.71).
+* The strongest EuroSAT MLP direction reads "permanent" on one side and "annual" on the other, matching its classes PermanentCrop and AnnualCrop.
+
+Files: `results/phase2/scores_*.json` (every direction with words and scores), `scores_sanity.json`, `labels_*.json`, `coverage_*.json`. Caveats in `PROGRESS.md`.
+
 ## Layout
 
 ```
@@ -35,12 +45,17 @@ src/
   components.py revert / retain VO, QK, MLP, LayerNorm updates (Liao et al. bias conventions)      (Phase 1)
   runner.py     Colab helpers: checkpoint checks, Drive to repo result sync, failing-fast shell runs
   aggregate_phase1.py  mean and std over seeds, Markdown table                                     (Phase 1)
+  deltas.py     per-head VO and MLP-output changes, SVD (sith)                                      (Phase 2)
+  image_mean.py CLIP image mean on a CC12M sample (sith's method)                                   (Phase 2)
+  label.py      COMP labels for change directions (sith)                                            (Phase 2)
+  scores.py     sigma, relevance, novelty, overlap; fit and stability checks; sanity check          (Phase 2)
+  show_phase2.py  summaries of saved Phase 2 results for the notebook                               (Phase 2)
 notebooks/    Colab runners and plotting notebooks
 results/      JSON outputs written by scripts, never edited by hand (results/phase0/smoke/ holds a 256-image smoke test, not a result)
 tests/        CPU sanity checks (random weights, no downloads)
 ```
 
-Later phases add `deltas.py`, `label.py`, `scores.py`, `intervene.py`, `predict.py`.
+Later phases add `intervene.py`, `predict.py`.
 
 ## Usage
 
@@ -54,7 +69,7 @@ python -m src.aggregate_phase1 --inputs 'results/phase1/components_flowers_*.jso
 ```
 
 Any config value can be overridden with `--set key.sub=value`. Every run fixes its seed and writes a timestamped JSON (config, versions, git commit, metrics) to `results/`.
-On Colab use `notebooks/00_phase0_colab_runner.ipynb` (Phase 0) and `notebooks/01_phase1_colab_runner.ipynb` (Phase 1).
+On Colab use `notebooks/00_phase0_colab_runner.ipynb` (Phase 0), `notebooks/01_phase1_colab_runner.ipynb` (Phase 1) and `notebooks/02_phase2_colab_runner.ipynb` (Phase 2).
 
 ## Notes
 
@@ -70,5 +85,5 @@ This project builds directly on:
 
 * **SITH**, Gentile et al., CVPR 2026: weight SVD and COMP concept labelling (the `sith` package is reused, not reimplemented, from Phase 2 on).
 * **Liao et al.**, TMLR 2026: reversion and retention of CLIP fine-tuning deltas; our fine-tuning setup follows their recipe.
-* **SAE-FT**, Morelli et al., 2026: evaluation protocol and sets used in Phase 5.
+* **SAE-FT**, Morelli et al., 2026: evaluation protocol and sets used in Phase 5; idea behind the novelty score (added versus pretrained features).
 * [open_clip](https://github.com/mlfoundations/open_clip) for models and the published zero-shot table, and [clip_benchmark](https://github.com/LAION-AI/CLIP_benchmark) for dataset classnames and prompt templates.

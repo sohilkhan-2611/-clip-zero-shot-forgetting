@@ -90,12 +90,28 @@ Started before the supervisor checkpoint, by decision (2026-12-07). Uses the off
 - [x] `src/label.py`: COMP labels (sith defaults: comp-0.3, 5 words, ConceptNet), both signs of each direction, fit score per direction
 - [x] Colab: labels for all 6 models (`results/phase2/labels_*.json`)
 - [x] `src/scores.py`: sigma, relevance (contrastive), novelty, overlap with held-out class names; checks: fit, cross-seed stability. Decided 2026-12-17 (overlap added; class-name similarities as z-scores against random directions)
-- [ ] Colab: scores for all 6 models (`results/phase2/scores_*.json`)
-- [ ] Sanity check (`results/phase2/scores_sanity.json`): on its own class names the matching model beats the other model and random, all seeds, VO and MLP
+- [x] Colab: scores for all 6 models (`results/phase2/scores_*.json`, commit c3357d1)
+- [x] Sanity check (`results/phase2/scores_sanity.json`): on its own class names the matching model beats the other model and random, all seeds, VO and MLP. **PASS** (z on own names 3.4 to 4.2 vs 0.7 to 1.2 for the other model)
+- [x] Notebook: finished sections skip and show their saved output; printed output kept in `results/phase2/logs/`
 
-Known limitation: the MLP change is measured on its output layer only; the input-layer change (c_fc) is not captured.
+**Phase 2 done (2026-12-17).** Every direction is listed with its words and scores in `results/phase2/scores_*.json`.
+
+Findings (from `results/phase2/`):
+* VO novelty 0.23 to 0.24, MLP novelty about 0.66 (random direction 0.71): attention changes mostly reuse pretrained directions, MLP changes write mostly new ones.
+* Overlap with held-out class names is higher for EuroSAT (VO 1.11 to 1.14, MLP 1.28 to 1.31) than for Flowers102 (0.91 to 1.01); EuroSAT also forgot more in Phase 1. Two models only, not a test.
+* Strongest EuroSAT MLP direction (last block): "permanent" (+v) vs "annual" (-v), the classes PermanentCrop and AnnualCrop. Strongest Flowers102 MLP direction: "beautiful flower".
+
+Decisions: label 48 VO directions per head, analyse 32; MLP all 64; both signs; overlap added as a 4th score; class-name similarity as z-scores against 2,000 random directions.
+
+Caveats:
+* COMP fit about 0.35 (cosine), so 5 words explain only part of a direction.
+* The MLP change is measured on its output layer only; the input-layer change (c_fc) is not captured.
+* MLP novelty may be high partly because the pretrained top 64 directions cover little of that layer; not yet checked.
+* No random baseline for cross-seed stability yet (values 0.68 to 0.74).
+* Held-out names also get positive z (0.6 to 2.1), so overlap is meaningful only in comparison, not in absolute terms.
+* CIFAR-10, CIFAR-100, DTD and Food101 class names come from openai/CLIP data/prompts.md; Flowers102 and EuroSAT names match our evaluation.
 
 **Done when:** a results file lists every direction with its label and three scores (now four).
 
 ## Gate
-Phases 2 to 6 start only after the professor checkpoint (after Phase 1).
+Planned: Phases 2 to 6 start only after the professor checkpoint (after Phase 1). Phase 2 started 2026-12-07 before a reply; on 2026-12-17 decided to continue without waiting for one (no reply to the emails).
